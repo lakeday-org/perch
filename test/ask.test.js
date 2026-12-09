@@ -57,8 +57,8 @@ describe('the question grammar', () => {
   it('writes a rule out as the question it is', () => {
     const rule = check({ name: 'comment-says-why', where: 'src/**/*.js', each: 'method', ensure: 'A comment\n  says why.' }, at);
     expect(rule).toMatchObject({ type: 'noul', kind: 'ensure', text: 'A comment says why.', each: 'method', sees: 'self' });
-    expect(compile([rule])['comment-says-why']).toEqual({ type: 'noul', instructions: 'Is `rule` true of the code below?',
-      criteria: { true: 'A comment says why.', false: 'Not so: A comment says why.' } });
+    expect(compile([rule])['comment-says-why']).toEqual({ type: 'noul', instructions: 'Rule: A comment says why.\nDoes the code below follow this rule?',
+      criteria: { true: 'The code follows the rule.', false: 'The code breaks the rule.' } });
     // A rule is broken by the answer being no, so the issue is raised on false.
     expect(issues({ 'comment-says-why': 0.2 }, 0, [rule])).toEqual([{ type: 'lint', label: 'comment-says-why', from: 'comment-says-why', probability: 0.8, floor: 0, text: 'comment-says-why 80%' }]);
     // A rule with a default `each` covers whole files, which is what a rule about prose wants.
