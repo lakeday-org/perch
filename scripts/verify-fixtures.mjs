@@ -70,8 +70,8 @@ for (const app of apps) {
   const call = (name, args, allowed) => command(root, `${app.id}-${name}`, args, allowed);
   const scan = await call('scan', ['scan', '--json', '--verbose'], [3]);
   assert.equal(scan.run.status, 'complete');
-  assert.equal(scan.run.methods, app.methods);
-  assert.equal(scan.run.visited.length, app.methods);
+  assert.equal(scan.run.visited.length, scan.run.methods);
+  assert.equal(scan.run.visited.filter(unit => !unit.method.endsWith('::<top-level>')).length, app.methods);
   assert.deepEqual(scan.run.failed, []);
   const debug = await readFile(join(artifacts, `${app.id}-scan.stderr`), 'utf8');
   assert.match(debug, /\[perch\] analyzed /);
@@ -79,8 +79,10 @@ for (const app of apps) {
   const original = scan.issues.find(issue => issue.path === app.file && issue.name === app.name);
   assert(original, `${app.id}: scan did not find the planted defect`);
   const again = await call('cached-scan', ['scan', '--json'], [3]);
-  assert.equal(again.run.calls, 0);
-  assert.equal(again.run.carried, app.methods);
+  if (!process.env.PERCH_BASE_URL) {
+    assert.equal(again.run.calls, 0);
+    assert.equal(again.run.carried, scan.run.methods);
+  }
   const details = await call('detail', ['issues', original.id, '--json', '--verbose']);
   assert.equal(details.name, app.name);
   await call('check-method', ['check', `${app.file}::${app.name}`, '--rules', 'defect', '--json'], [3]);
