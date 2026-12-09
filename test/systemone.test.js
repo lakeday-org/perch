@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AuthenticationError, createSystemOne } from '../src/systemone.js';
-import { createMeter } from '../src/meter.js';
+import { createMeter, metered } from '../src/meter.js';
 import { configuredSystemOne, FIRST_QUESTIONS } from '../src/cloud-client.js';
 import { DECISIONS_TOKENS, JEV_TOKENS, tokenLimitsFor } from '../src/tokens.js';
 import { runChecks } from '../src/checks.js';
@@ -91,6 +91,20 @@ describe('system one client', () => {
     const meter = createMeter();
     meter.add('d1:free', { input_tokens: 145000, output_tokens: 0 }, { requests: 21 });
     expect(meter.cost('d1:free')).toBe(0);
+  });
+
+  it('uses the cost an endpoint reports, so a model on OpenRouter is priced rather than unknown', async () => {
+    const meter = createMeter();
+    const bodies = [
+      { model: 'perplexity/pplx-decider-v1.3-20261112', answers, usage: { input_tokens: 621, output_tokens: 4, cost: 0 } },
+      { model: 'typesafe/jev-1.14-20261014', answers, usage: { input_tokens: 967, output_tokens: 152, cost: 0.00004 } },
+      { model: 'typesafe/jev-1.14-20261014', answers, usage: { input_tokens: 500, output_tokens: 80, cost: 0.00002 } },
+    ];
+    const client = metered(createSystemOne({ apiKey: 'k', fetchImpl: async () => reply(200, bodies.shift()) }), meter);
+    for (let at = 0; at < 3; at++) await client.ask({}, { has_bug: { type: 'noul', instructions: 'q', criteria: { true: 'y', false: 'n' } } });
+    expect(meter.cost('perplexity/pplx-decider-v1.3-20261112')).toBe(0);
+    expect(meter.cost('typesafe/jev-1.14-20261014')).toBeCloseTo(0.00006);
+    expect(meter.lines()[0]).not.toContain('unknown');
   });
   describe('a model that takes fewer questions than a method asks', () => {
     const noul = { type: 'noul', instructions: 'q', criteria: { true: 'y', false: 'n' } };
