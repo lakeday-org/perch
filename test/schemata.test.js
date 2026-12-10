@@ -93,4 +93,32 @@ describe('mutant schemata', () => {
     const { unplaced } = instrument({ source, language: 'javascript', mutants: mutants.map((mutant, id) => ({ id, mutant })), prelude: PRELUDE, head: TS_HEAD });
     expect(unplaced.map(item => [mutants[item.id].kind, item.reason])).toEqual([['body', 'a constructor\'s body must call super() itself']]);
   });
+
+  it('leaves out an edit to a literal a Rust match compares against, and keeps the arm\'s value', () => {
+    const source = 'fn idle(state: Option<&str>) -> &str {\n    match state {\n        Some("Stopped" | "Idle") => "yes",\n        _ => "no",\n    }\n}\n';
+    const mutants = mutantsOf({ source, language: 'rust', line: 1, end_line: 6 });
+    const { text, unplaced } = instrument({ source, language: 'rust', mutants: mutants.map((mutant, id) => ({ id, mutant })) });
+    const refused = new Set(unplaced.map(item => item.id));
+    expect(mutants.filter((mutant, id) => ['"Stopped"', '"Idle"'].includes(mutant.from) && !refused.has(id))).toEqual([]);
+    expect(mutants.some(mutant => mutant.from === '"Stopped"')).toBe(true);
+    expect(text).toContain('Some("Stopped" | "Idle") =>');
+    expect(mutants.some((mutant, id) => mutant.from === '"yes"' && !refused.has(id))).toBe(true);
+  });
+
+  it('places an edit in a Rust match arm\'s guard, which is a condition and no pattern', () => {
+    const source = 'fn pick(n: i32, limit: i32) -> i32 {\n    match n {\n        x if x > limit + 1 => 1,\n        _ => 0,\n    }\n}\n';
+    const mutants = mutantsOf({ source, language: 'rust', line: 1, end_line: 6 });
+    const { unplaced } = instrument({ source, language: 'rust', mutants: mutants.map((mutant, id) => ({ id, mutant })) });
+    expect(mutants.some(mutant => mutant.from === '>')).toBe(true);
+    expect(unplaced).toEqual([]);
+  });
+
+  it('finds the edits of the function around a line that calls with type arguments', () => {
+    const source = 'fn count(v: &[i32], k: usize) -> usize {\n    let all = v.iter().collect::<Vec<_>>();\n    all.len() + k\n}\n';
+    const mutants = mutantsOf({ source, language: 'rust', line: 1, end_line: 4 });
+    const { around, unplaced } = instrument({ source, language: 'rust', mutants: mutants.map((mutant, id) => ({ id, mutant })) });
+    const placed = mutants.map((mutant, id) => id).filter(id => !unplaced.some(item => item.id === id));
+    expect(placed.length).toBeGreaterThan(0);
+    expect(around(2).sort()).toEqual(placed.sort());
+  });
 });
