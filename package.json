@@ -1,7 +1,7 @@
 {
   "name": "@lakeday/perch",
-  "version": "0.4.6",
-  "description": "Semantic code linting with Jev",
+  "version": "0.5.2",
+  "description": "Semantic code and security scanner",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -14,6 +14,10 @@
   "type": "module",
   "bin": {
     "perch": "bin/perch.mjs"
+  },
+  "exports": {
+    ".": "./dist/lib.mjs",
+    "./package.json": "./package.json"
   },
   "files": [
     "LICENSE",

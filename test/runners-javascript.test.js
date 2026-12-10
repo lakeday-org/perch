@@ -106,7 +106,8 @@ describe('running JavaScript tests', () => {
     await covered(jasmine, 'jasmine', 'spec/cart.spec.js::applyDiscount > takes 10 percent off');
   }, 600000);
 
-  it.skipIf(!chrome)('runs Karma in headless Chrome, its sources and tests read from the Karma config, started once per worker', async () => {
+  // Chrome no longer starts on GitHub's Ubuntu runner, so this runs on a machine with Chrome and not in CI.
+  it.skipIf(!chrome || process.env.CI)('runs Karma in headless Chrome, its sources and tests read from the Karma config, started once per worker', async () => {
     // A framework Karma sets up once for each server it starts, and so for each browser it launches. The file it counts in is
     // named in the environment, which perch's runs inherit.
     const starts = join(await mkdtemp(join(tmpdir(), 'perch-karma-starts-')), 'starts');

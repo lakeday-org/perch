@@ -1,5 +1,81 @@
 # Changelog
 
+## [0.5.2](https://github.com/lakeday-org/perch/compare/v0.5.1...v0.5.2) (2026-11-04)
+
+
+### Bug Fixes
+
+* set up Java in the release workflows ([#448](https://github.com/lakeday-org/perch/issues/448)) ([a3c058e](https://github.com/lakeday-org/perch/commit/a3c058e3e011de8c60a7808875c57dd95fa0e713))
+
+## [0.5.1](https://github.com/lakeday-org/perch/compare/v0.5.0...v0.5.1) (2026-11-04)
+
+
+### Features
+
+* export the source analysis as a library ([#446](https://github.com/lakeday-org/perch/issues/446)) ([8f3edb3](https://github.com/lakeday-org/perch/commit/8f3edb3a270e22b252c1ceaf97055dd6453dc778))
+
+## [0.5.0](https://github.com/lakeday-org/perch/compare/v0.4.9...v0.5.0) (2026-10-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* `kind` has a tenth option, `other`, shown and filtered as `other_defect`, and a Decisions answer of none_of_these on it is `other` instead of a guess spread over the other kinds. A defect that was labelled with a guessed kind can now be labelled `other_defect`, so `--filter kind=` with the old label no longer matches it, and an issue closed under the old kind is listed again. Changing `kind`'s options changes the question, so cached `kind` answers are asked again.
+
+### Features
+
+* let kind answer other instead of a guessed kind ([#442](https://github.com/lakeday-org/perch/issues/442)) ([1911f36](https://github.com/lakeday-org/perch/commit/1911f36fdc2c97f91bd7b7f2de977fb66d5e4389))
+* size each request's token budget by model ([#434](https://github.com/lakeday-org/perch/issues/434)) ([d1404dc](https://github.com/lakeday-org/perch/commit/d1404dcce875254f6aff3f772fdd972483ea6f91))
+
+
+### Bug Fixes
+
+* perch could not load its parser on Windows ([#441](https://github.com/lakeday-org/perch/issues/441)) ([acebf2c](https://github.com/lakeday-org/perch/commit/acebf2c90c1d89c9e2542cbde18f11a8d1b06e92))
+* perch coverage no longer imports lazy modules while finding mutated code ([#443](https://github.com/lakeday-org/perch/issues/443)) ([1f537e7](https://github.com/lakeday-org/perch/commit/1f537e70baf6d449022e0c2be46d7d59d88ed62a))
+* perch scan --since read unchanged methods in changed files ([#439](https://github.com/lakeday-org/perch/issues/439)) ([97710f2](https://github.com/lakeday-org/perch/commit/97710f252b70e7661787cdba152cb0a8d34a0b82))
+* present rules under --since searched only the files a branch changed ([#432](https://github.com/lakeday-org/perch/issues/432)) ([bdc0fd5](https://github.com/lakeday-org/perch/commit/bdc0fd5b0d0116b753247afffd5a7206fa899dca))
+* show fixed review comments in perch ci ([#436](https://github.com/lakeday-org/perch/issues/436)) ([9b66c33](https://github.com/lakeday-org/perch/commit/9b66c330ed45f1f52de0fa2652530139f7631634))
+
+## [0.4.9](https://github.com/lakeday-org/perch/compare/v0.4.8...v0.4.9) (2026-10-23)
+
+
+### Features
+
+* rules can read a document with context ([#426](https://github.com/lakeday-org/perch/issues/426)) ([e758b97](https://github.com/lakeday-org/perch/commit/e758b9738138790f590666536aff73a93196731e))
+
+
+### Bug Fixes
+
+* rules skipped every unit past the first 400 ([#425](https://github.com/lakeday-org/perch/issues/425)) ([bda4d44](https://github.com/lakeday-org/perch/commit/bda4d444e1fe84a87ffc5789c894598ae81349c5))
+
+## [0.4.8](https://github.com/lakeday-org/perch/compare/v0.4.7...v0.4.8) (2026-10-22)
+
+
+### Features
+
+* ask the same two bug questions on every scan, over the diff on --since ([#418](https://github.com/lakeday-org/perch/issues/418)) ([7dad01e](https://github.com/lakeday-org/perch/commit/7dad01e688afae6e4743e55ff798ecf720765797))
+* perch scan --since shows the model the previous code and diff ([#407](https://github.com/lakeday-org/perch/issues/407)) ([f595eab](https://github.com/lakeday-org/perch/commit/f595eab255c9dec76f666005c0b1dc6e3be47cd9))
+
+
+### Bug Fixes
+
+* fail the scan on a broken rule that declares a label ([#420](https://github.com/lakeday-org/perch/issues/420)) ([9f54ad7](https://github.com/lakeday-org/perch/commit/9f54ad75a97043022880655e1a622d7fbbbab54b))
+* filtered scans kept answers to obsolete questions ([#404](https://github.com/lakeday-org/perch/issues/404)) ([97e0d74](https://github.com/lakeday-org/perch/commit/97e0d74169b52aa6a258569fa436f7610eba7127))
+* Python overload stubs were scanned as methods ([#405](https://github.com/lakeday-org/perch/issues/405)) ([809dc25](https://github.com/lakeday-org/perch/commit/809dc25edea5d44ae64aef4642c9287ff9f24532))
+* read .es6 files as JavaScript ([#414](https://github.com/lakeday-org/perch/issues/414)) ([d589969](https://github.com/lakeday-org/perch/commit/d589969d59c821e54e094334bdd4946f83da3f11))
+* resolve each import once while building the graph ([#413](https://github.com/lakeday-org/perch/issues/413)) ([e34c33a](https://github.com/lakeday-org/perch/commit/e34c33a9e4e3fbd60f3b812ae8bdbb6b61bb5bf7))
+
+
+### Performance Improvements
+
+* build only the graph a narrowed scan needs ([#415](https://github.com/lakeday-org/perch/issues/415)) ([c74981f](https://github.com/lakeday-org/perch/commit/c74981fc7895ffc164197a7fd3faa83c0f08a35a))
+
+## [0.4.7](https://github.com/lakeday-org/perch/compare/v0.4.6...v0.4.7) (2026-10-21)
+
+
+### Bug Fixes
+
+* write the scan log one write at a time ([#409](https://github.com/lakeday-org/perch/issues/409)) ([95cc72a](https://github.com/lakeday-org/perch/commit/95cc72ab0374de441fc09e0eec3a4eeb602715f1))
+
 ## [0.4.6](https://github.com/lakeday-org/perch/compare/v0.4.5...v0.4.6) (2026-10-20)
 
 
