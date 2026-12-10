@@ -83,7 +83,8 @@ const DIALECTS = {
     blockChoice: (entries, original) => `{ ${entries.map(entry => `if crate::__perch::on(${entry.id}) ${entry.text} else `).join('')}${original} }`,
     refuse: at => (/pattern/.test(at.type) || ['const_item', 'static_item', 'attribute_item', 'inner_attribute_item', 'enum_variant'].includes(at.type) ? `the edit is inside a ${at.type}` : null),
     // A literal is an expression, so the walk stops at it before reaching the pattern it is matched in.
-    within: at => (/pattern/.test(at.type) ? `the edit is inside a ${at.type}` : null),
+    // A match arm's guard sits inside its `match_pattern` and is an ordinary condition.
+    within: (at, from) => (/pattern/.test(at.type) && !(at.type === 'match_pattern' && at.childForFieldName('condition')?.id === from?.id) ? `the edit is inside a ${at.type}` : null),
     keep: (at, parent) => {
       if ((parent?.type === 'assignment_expression' || parent?.type === 'compound_assignment_expr') && parent.childForFieldName('left')?.id === at.id) return true;
       // A method called on a value is called on that value, not on a copy the choice made: `a.len()` stays whole.
@@ -212,10 +213,10 @@ const BOUNDARY = /(_statement|_declaration|_item|^program|^source_file|^compilat
  * Why no choice can stand at `at`, from it up to its statement, for a dialect whose `within` names such places: a literal
  * Rust matches in `Some("x" | "y")` is an expression, but its place is the pattern around it, where only a constant goes.
  */
-function refusedAbove(at, dialect) {
+function refusedAbove(at, dialect, from) {
   if (!dialect.within) return null;
-  for (; at; at = at.parent) {
-    const refused = dialect.within(at);
+  for (; at; from = at, at = at.parent) {
+    const refused = dialect.within(at, from);
     if (refused) return refused;
     if (BOUNDARY.test(at.type) && at.type !== dialect.statement) return null;
   }
@@ -237,7 +238,7 @@ function anchorOf(node, style, dialect) {
     // A for loop's `i++` sits where only a statement goes: `i += (choice ? -1 : 1)` is one, and counts the same way.
     if (dialect.counters?.has(at.type) && at.parent?.type === 'for_statement' && /^(\+\+|--)$/.test(node.text)) return { node: at, style: 'counter' };
     if (!dialect.expressions.has(at.type) || dialect.keep(at, at.parent)) continue;
-    const above = refusedAbove(at.parent, dialect);
+    const above = refusedAbove(at.parent, dialect, at);
     if (above) return { reason: above };
     if (dialect.statementsOnly && at.parent?.type === dialect.statement) return { node: at.parent, style: 'statement' };
     // Kotlin's assignment is a statement, never a value: chosen as one.
@@ -344,7 +345,8 @@ function around(text, language, line) {
   let found = null;
   const walk = node => {
     if (node.startPosition.row + 1 > line || node.endPosition.row + 1 < line) return;
-    if (/function|method/.test(node.type) && !/call|signature|type/.test(node.type)) found = node;
+    // One with a body: `generic_function` is a call given its type arguments, and `function_modifiers` is `pub async`.
+    if (/function|method/.test(node.type) && node.childForFieldName('body')) found = node;
     for (const child of node.children) walk(child);
   };
   walk(root);

@@ -104,4 +104,21 @@ describe('mutant schemata', () => {
     expect(text).toContain('Some("Stopped" | "Idle") =>');
     expect(mutants.some((mutant, id) => mutant.from === '"yes"' && !refused.has(id))).toBe(true);
   });
+
+  it('places an edit in a Rust match arm\'s guard, which is a condition and no pattern', () => {
+    const source = 'fn pick(n: i32, limit: i32) -> i32 {\n    match n {\n        x if x > limit + 1 => 1,\n        _ => 0,\n    }\n}\n';
+    const mutants = mutantsOf({ source, language: 'rust', line: 1, end_line: 6 });
+    const { unplaced } = instrument({ source, language: 'rust', mutants: mutants.map((mutant, id) => ({ id, mutant })) });
+    expect(mutants.some(mutant => mutant.from === '>')).toBe(true);
+    expect(unplaced).toEqual([]);
+  });
+
+  it('finds the edits of the function around a line that calls with type arguments', () => {
+    const source = 'fn count(v: &[i32], k: usize) -> usize {\n    let all = v.iter().collect::<Vec<_>>();\n    all.len() + k\n}\n';
+    const mutants = mutantsOf({ source, language: 'rust', line: 1, end_line: 4 });
+    const { around, unplaced } = instrument({ source, language: 'rust', mutants: mutants.map((mutant, id) => ({ id, mutant })) });
+    const placed = mutants.map((mutant, id) => id).filter(id => !unplaced.some(item => item.id === id));
+    expect(placed.length).toBeGreaterThan(0);
+    expect(around(2).sort()).toEqual(placed.sort());
+  });
 });

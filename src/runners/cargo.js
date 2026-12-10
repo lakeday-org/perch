@@ -163,7 +163,7 @@ async function prepare(state, { copies: [copy], generated, graph, scoped = false
       const lines = exact.length ? exact : spans.flatMap(({ span, result }) => result.locate(span.line_start));
       // A borrow error names where a value moved and where it was used after: the edit that let it is between them.
       const files = [...new Set(spans.map(({ result }) => result))];
-      const range = result => { const own = spans.filter(item => item.result === result).map(({ span }) => span.line_start); return result.between(Math.min(...own), Math.max(...own)); };
+      const range = result => { const own = spans.filter(item => item.result === result).flatMap(({ span }) => [span.line_start, span.line_end ?? span.line_start]); return result.between(Math.min(...own), Math.max(...own)); };
       const spanned = lines.length ? lines : files.flatMap(range);
       const near = spanned.length ? spanned : spans.flatMap(({ span, result }) => result.around(span.line_start));
       const at = near.length ? near : [...new Set(spans.map(({ span }) => relative(copy.dir, join(copy.dir, span.file_name))))]
