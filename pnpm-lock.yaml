@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@xberg-io/tree-sitter-language-pack':
-        specifier: 1.28.0
-        version: 1.28.0
+        specifier: 1.22.1
+        version: 1.22.1
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
@@ -482,60 +482,60 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
-  '@xberg-io/tree-sitter-language-pack-darwin-arm64@1.28.0':
-    resolution: {integrity: sha512-BzM+vSVCfluU1FqetNwYSoVjpzRHjRnC/NgJuYYI9pFzNIC8Xv0IIh51ix9/fO58AGT6JzBCGFar+YE3ULfKvg==}
+  '@xberg-io/tree-sitter-language-pack-darwin-arm64@1.22.1':
+    resolution: {integrity: sha512-6PaIHgNIuAGoa723PMzUZAG3C+SzX7u8G7oqEnFM7NDif8Ye3I6VQr+TeJ0mJztP25pRBYaTQkn+37nJRoECyg==}
     engines: {node: '>= 22'}
     cpu: [arm64]
     os: [darwin]
 
-  '@xberg-io/tree-sitter-language-pack-darwin-x64@1.28.0':
-    resolution: {integrity: sha512-xeF6XwkydH0OT2wD9hJzU4B2Agxj8VTmwfvJNSV6GQbvfg8rml+vVcnt2YzUXdUdq2hh5xrpss4ZCa+fgCbE8Q==}
+  '@xberg-io/tree-sitter-language-pack-darwin-x64@1.22.1':
+    resolution: {integrity: sha512-gTI0t7wI29qXAOrnBeZAJoCbRjpeDm7lLwYBMKjqe9wl4C8cySVsls3fnMIvuovpfDeO4GBM43tERpESq/eUsg==}
     engines: {node: '>= 22'}
     cpu: [x64]
     os: [darwin]
 
-  '@xberg-io/tree-sitter-language-pack-linux-arm64-gnu@1.28.0':
-    resolution: {integrity: sha512-SrpO3/YzI5w2TMkQGYNSvdIKEwJ5cJMBCVOK89v8XD4NFxHDuakDjsWhxwGaMb5766G+3gcntD7kcUb5b846ZA==}
+  '@xberg-io/tree-sitter-language-pack-linux-arm64-gnu@1.22.1':
+    resolution: {integrity: sha512-Z2AHV1QUHMiz9uJwYS5QnGawBOY9ykhXebxNfL2QnI+RW8h/u7t2Mf786x7aC93Ah79EJRKsYyxz+taYG1/A8w==}
     engines: {node: '>= 22'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@xberg-io/tree-sitter-language-pack-linux-arm64-musl@1.28.0':
-    resolution: {integrity: sha512-Iw/juBs1bsRUFoJ0mVKxxADib1Nu33FN5iD1TvetgAEzUB1l20QNDw7e4CmfCQM0hOQle66Yb0abeihUL7a6MA==}
+  '@xberg-io/tree-sitter-language-pack-linux-arm64-musl@1.22.1':
+    resolution: {integrity: sha512-YtXezjgGlXntIJT5HXhpm+avm2gY52/Z6bJoOboedtDc1qn4CDXiCuh6wCJWOdTY1/jcU0YiALwIaYBBkbVZrA==}
     engines: {node: '>= 22'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@xberg-io/tree-sitter-language-pack-linux-x64-gnu@1.28.0':
-    resolution: {integrity: sha512-iq/MffVcKY+Uyv095b0Ds++CgsAfec3yNJmlVLpbtxyPbDlxK7V/McJExcm7CrBRICW6fske8IOkKUVAUI/kew==}
+  '@xberg-io/tree-sitter-language-pack-linux-x64-gnu@1.22.1':
+    resolution: {integrity: sha512-E1MACt9QVOin11jVV/BNOiFv03OwB3Bht2j7UYNCGhEqFxze+H/Zqr1RzJKKIg62npRACUPQ+nFbVDR0TzNx8Q==}
     engines: {node: '>= 22'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@xberg-io/tree-sitter-language-pack-linux-x64-musl@1.28.0':
-    resolution: {integrity: sha512-y52sFYUpp774U5O6EEwhjMNn5AK38uIvo+HjOt9PTC10EOYXbkigSO9xc64LhcHm5j0rimCvzh/34l7cCYfaIQ==}
+  '@xberg-io/tree-sitter-language-pack-linux-x64-musl@1.22.1':
+    resolution: {integrity: sha512-or6EV/hg9NtnIHASfM6DUAaArdkRa3woBQ2A1NeLMtG0mE/npAuAf+IwhY+TQg/QbqizLr2taR17Az3hwIho7w==}
     engines: {node: '>= 22'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@xberg-io/tree-sitter-language-pack-win32-arm64-msvc@1.28.0':
-    resolution: {integrity: sha512-2s4KSD0T/8h+F9LzFC/ThaUeGPjYrSkrNFKRgOselrF0cyiMq8F2S7SHWHWZCCF8OSUWRKAEK8AOibLV2AokVQ==}
+  '@xberg-io/tree-sitter-language-pack-win32-arm64-msvc@1.22.1':
+    resolution: {integrity: sha512-06SlylB0L9JCjS2ubcR69YYnhllZi4e8GqrA3hEnBstx7qSr0lZwkk6Rrvq8EDf0Ef3hNL07eihCy7+fWcJV1g==}
     engines: {node: '>= 22'}
     cpu: [arm64]
     os: [win32]
 
-  '@xberg-io/tree-sitter-language-pack-win32-x64-msvc@1.28.0':
-    resolution: {integrity: sha512-ZAVCakCfT5NlzV5TFMFsrbyF6KipkW761zgp2pwUbeHVi0M0O/fCuVw/jAppOE26Om8IUwJjvgmKHP0PJvZjWQ==}
+  '@xberg-io/tree-sitter-language-pack-win32-x64-msvc@1.22.1':
+    resolution: {integrity: sha512-HnvR8131D8ihbcEnye+uJJRS8bvUa+hhlo1SzpfhgUqkZRB/e5CoQfdt5HMKhAwp+qXCQf3210Yhrx6lbDJwfQ==}
     engines: {node: '>= 22'}
     cpu: [x64]
     os: [win32]
 
-  '@xberg-io/tree-sitter-language-pack@1.28.0':
-    resolution: {integrity: sha512-wFwRz+NW77wcoEDgkldh+uS6gVWElDYD2CckuUlgiwpvdPHX/rgPUZFXK8OlpN6qD3Sc0wxDyaU4/ZfxM8uapg==}
+  '@xberg-io/tree-sitter-language-pack@1.22.1':
+    resolution: {integrity: sha512-S9ayPKTIN8tD+PAblc/DanVkd+TkovtqsXp68JxUx5Xd80aAUdR9rFfKTPCAWFF6V+CzNdnphaZew0M9bReIcw==}
     engines: {node: '>= 22'}
 
   acorn-jsx@5.3.2:
@@ -1389,40 +1389,40 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  '@xberg-io/tree-sitter-language-pack-darwin-arm64@1.28.0':
+  '@xberg-io/tree-sitter-language-pack-darwin-arm64@1.22.1':
     optional: true
 
-  '@xberg-io/tree-sitter-language-pack-darwin-x64@1.28.0':
+  '@xberg-io/tree-sitter-language-pack-darwin-x64@1.22.1':
     optional: true
 
-  '@xberg-io/tree-sitter-language-pack-linux-arm64-gnu@1.28.0':
+  '@xberg-io/tree-sitter-language-pack-linux-arm64-gnu@1.22.1':
     optional: true
 
-  '@xberg-io/tree-sitter-language-pack-linux-arm64-musl@1.28.0':
+  '@xberg-io/tree-sitter-language-pack-linux-arm64-musl@1.22.1':
     optional: true
 
-  '@xberg-io/tree-sitter-language-pack-linux-x64-gnu@1.28.0':
+  '@xberg-io/tree-sitter-language-pack-linux-x64-gnu@1.22.1':
     optional: true
 
-  '@xberg-io/tree-sitter-language-pack-linux-x64-musl@1.28.0':
+  '@xberg-io/tree-sitter-language-pack-linux-x64-musl@1.22.1':
     optional: true
 
-  '@xberg-io/tree-sitter-language-pack-win32-arm64-msvc@1.28.0':
+  '@xberg-io/tree-sitter-language-pack-win32-arm64-msvc@1.22.1':
     optional: true
 
-  '@xberg-io/tree-sitter-language-pack-win32-x64-msvc@1.28.0':
+  '@xberg-io/tree-sitter-language-pack-win32-x64-msvc@1.22.1':
     optional: true
 
-  '@xberg-io/tree-sitter-language-pack@1.28.0':
+  '@xberg-io/tree-sitter-language-pack@1.22.1':
     optionalDependencies:
-      '@xberg-io/tree-sitter-language-pack-darwin-arm64': 1.28.0
-      '@xberg-io/tree-sitter-language-pack-darwin-x64': 1.28.0
-      '@xberg-io/tree-sitter-language-pack-linux-arm64-gnu': 1.28.0
-      '@xberg-io/tree-sitter-language-pack-linux-arm64-musl': 1.28.0
-      '@xberg-io/tree-sitter-language-pack-linux-x64-gnu': 1.28.0
-      '@xberg-io/tree-sitter-language-pack-linux-x64-musl': 1.28.0
-      '@xberg-io/tree-sitter-language-pack-win32-arm64-msvc': 1.28.0
-      '@xberg-io/tree-sitter-language-pack-win32-x64-msvc': 1.28.0
+      '@xberg-io/tree-sitter-language-pack-darwin-arm64': 1.22.1
+      '@xberg-io/tree-sitter-language-pack-darwin-x64': 1.22.1
+      '@xberg-io/tree-sitter-language-pack-linux-arm64-gnu': 1.22.1
+      '@xberg-io/tree-sitter-language-pack-linux-arm64-musl': 1.22.1
+      '@xberg-io/tree-sitter-language-pack-linux-x64-gnu': 1.22.1
+      '@xberg-io/tree-sitter-language-pack-linux-x64-musl': 1.22.1
+      '@xberg-io/tree-sitter-language-pack-win32-arm64-msvc': 1.22.1
+      '@xberg-io/tree-sitter-language-pack-win32-x64-msvc': 1.22.1
 
   acorn-jsx@5.3.2(acorn@8.18.0):
     dependencies:
