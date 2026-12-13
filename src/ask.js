@@ -67,9 +67,9 @@ function expand(rule) {
     type: 'noul',
     ask: searching
       ? 'Is `looking_for` here, in the code below? Answer about this code alone; somewhere else having it is not this.'
-      : 'Is `rule` true of the code below?',
-    true: text,
-    false: searching ? `Not here: ${text}` : `Not so: ${text}`,
+      : `Rule: ${text}\nDoes the code below follow this rule?`,
+    true: searching ? text : 'The code follows the rule.',
+    false: searching ? `Not here: ${text}` : 'The code breaks the rule.',
     // A present rule is broken by finding nothing anywhere, which no single unit's answer decides, so the search reads the
     // answers itself. An absent rule and a plain ensure are broken by one unit, and say so the ordinary way. A rule that
     // declares its own issue keeps it: the shorthand is for the wording, not a ceiling on what the answer may mean.
