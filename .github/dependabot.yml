@@ -21,6 +21,9 @@ updates:
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
+        # A minor release of the parser pack can replace a language's grammar, which changes the trees perch reads. It gets
+        # a pull request of its own so it does not hold up the rest.
+        exclude-patterns: ["@xberg-io/tree-sitter-language-pack"]
     ignore:
       # package.json says node >=22, so the types stay on 22 until the engine moves.
       - dependency-name: "@types/node"
