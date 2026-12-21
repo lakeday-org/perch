@@ -148,6 +148,7 @@ export function createSystemOne({
         throw new Error(`${service} request failed with HTTP ${response.status}: ${detail.slice(0, 500)}`);
       }
       const answer = wire.reply(await response.json(), body);
+      if (answer && !answer.charge && Number.isFinite(answer.usage?.cost)) answer.charge = { totalNanos: Math.round(answer.usage.cost * 1e9) };
       learn(answer?._meta);
       answered = true;
       return answer;
