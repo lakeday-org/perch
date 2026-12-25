@@ -193,6 +193,17 @@ describe('a rule shown a document', () => {
     expect(listed.map(item => [item.unit, Boolean(item.dismissed)])).toEqual([['src/b.js::k', false], ['src/b.js::h', true]]);
   });
 
+  it('fails the run again on a closed rule read as much surer to be broken', async () => {
+    const repo = await repoWith('- name: words\n  where: src/b.js\n  each: method\n  context: LANGUAGE.md\n  ensure: x\n', { 'LANGUAGE.md': 'Say order.\n' });
+    const scan = async kept => scanRepository({ ...repo, revision: await revision(repo.root), systemOne: recording(kept) });
+    const units = run => run.broken.filter(item => item.rule === 'words').map(item => item.unit);
+    expect(units(await scan(0.3))).toEqual(['src/b.js::h', 'src/b.js::k']);
+    const store = openStore(repo.out);
+    for (const finding of (await store.issues(0.5)).filter(item => item.rule === 'words')) await store.dismiss(finding, 'Read and decided.');
+    expect(units(await scan(0.25))).toEqual([]);
+    expect(units(await scan(0.02))).toEqual(['src/b.js::h', 'src/b.js::k']);
+  });
+
   it('asks a method rule of every method it covers', async () => {
     const many = Array.from({ length: 401 }, (_, index) => `export function f${index}() {\n  return ${index};\n}\n`).join('\n');
     const repo = await repoWith('- name: words\n  where: src/many.js\n  each: method\n  context: LANGUAGE.md\n  ensure: x\n',

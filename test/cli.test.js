@@ -712,6 +712,36 @@ describe('cli', () => {
     expect(err.join('\n')).toContain('nonsense is not a kind');
   });
 
+  it('lists a closed kind again, with the old reason, once a scan is much surer of it', async () => {
+    const repoRoot = await makeGraphFixture();
+    cleanups.push(repoRoot);
+    await writeFile(join(repoRoot, 'perch.yaml'), 'scan_types: [defect, docs]\nrules: []\n');
+    await commitAll(repoRoot, 'scan types');
+    const repo = { root: repoRoot, revision: await revision(repoRoot), out: join(repoRoot, '.perch') };
+    const scanAt = undocumented => scanRepository(fixtureOptions(repo, { analyzer: createSourceAnalyzer(), systemOne: scriptedSystemOne({ 'src/a.js::f': { has_bug: 0.1, documented: 1 - undocumented } }) }));
+    const f = (await scanAt(0.8)).visited.find(visit => visit.method === 'src/a.js::f');
+    const { out, io } = capture();
+    const row = async () => { await main(['issues', '--out', repo.out], io); return out.at(-1).split('\n').find(line => line.startsWith(f.id)) ?? ''; };
+    expect(await main(['close', f.id, '--reason', 'internal helper', '--out', repo.out], io)).toBe(0);
+    const [event] = (await readFile(join(repo.out, 'closed.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line));
+    expect(event.probabilities).toEqual({ docs: expect.closeTo(0.8) });
+
+    // A few points is the same reading taken twice.
+    await scanAt(0.9);
+    expect(await row()).toBe('');
+
+    // Well past it is not what was looked at when it was closed, so it is listed, and what was decided then is said with it.
+    await scanAt(0.98);
+    expect(await row()).toContain('docs');
+    expect(await main(['issues', f.id, '--out', repo.out], io)).toBe(0);
+    expect(out.at(-1)).toMatch(/^ {2}Listed again {2}docs, closed at 80% on \d{4}-\d\d-\d\d, internal helper$/m);
+
+    // Closing it at the new reading is a decision about that reading, and it holds.
+    expect(await main(['close', f.id, '--reason', 'read it again', '--out', repo.out], io)).toBe(0);
+    await scanAt(0.98);
+    expect(await row()).toBe('');
+  });
+
   it('closes what an issue carries now, so something found in it later is a new thing', async () => {
     const repoRoot = await makeGraphFixture();
     cleanups.push(repoRoot);

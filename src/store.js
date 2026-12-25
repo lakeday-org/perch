@@ -24,6 +24,26 @@ export function closureOf(dismissals, finding) {
   return onMethod?.kinds.has(finding.rule) ? { ...onMethod, kinds: new Set([finding.rule]) } : own;
 }
 
+/**
+ * How far above the reading a kind was closed at a later one has to be before the kind is listed again. Two readings of the same
+ * code differ by a few points, so a smaller step would bring back an issue nothing has happened to.
+ */
+export const RISEN = 0.15;
+/**
+ * Whether a closure still covers a kind now read at `probability`. One closed before readings were kept with it, or closed on a
+ * problem that has no reading, holds until it is reopened.
+ */
+export const stillClosed = (held, kind, probability) => Boolean(held?.kinds.has(kind)) && !(probability - held.readings.get(kind)?.probability >= RISEN);
+/** A finding with what is closed on it, and what was closed and has risen since, so a listing can say why it is back. */
+export function withClosure(dismissals, finding) {
+  const held = closureOf(dismissals, finding);
+  if (!held?.kinds.size) return finding;
+  const risen = issuesOf({ ...finding, closed: null }, 0).filter(issue => held.kinds.has(issue.label) && !stillClosed(held, issue.label, issue.probability))
+    .map(issue => ({ kind: issue.label, ...held.readings.get(issue.label) }));
+  const back = new Set(risen.map(item => item.kind));
+  return { ...finding, closed: { kinds: [...held.kinds].filter(kind => !back.has(kind)), at: held.at, reason: held.reason, ...(risen.length ? { risen } : {}) } };
+}
+
 const plain = value => value !== null && typeof value === 'object' && typeof value.toJSON !== 'function'
   && (Array.isArray(value) || [Object.prototype, null].includes(Object.getPrototypeOf(value)));
 const skipped = value => value === undefined || typeof value === 'function' || typeof value === 'symbol';
@@ -176,7 +196,8 @@ async function entries(dir) {
 const SOURCE_LINES = 40;
 /**
  * What you have closed, and what that covers. Closing an issue is you saying perch was wrong about this, or that you know and are
- * not changing it, and neither stops being true because the code around it moved, so a closure holds until you take it back.
+ * not changing it, and neither stops being true because the code around it moved, so a closure holds until you take it back, or
+ * until a scan is much surer of the problem than it was when you closed it: that reading is one you have not looked at.
  *
  * It covers the kinds that were on the issue when you closed it and nothing else. Closing a method for being undocumented is not
  * a promise that nothing will ever be wrong with it, so a defect that turns up in it later is a new thing and is listed.
@@ -184,9 +205,14 @@ const SOURCE_LINES = 40;
 function closures(events) {
   const byId = new Map();
   for (const event of events) {
-    const held = byId.get(event.id) ?? { kinds: new Set(), at: null, reason: null };
+    const held = byId.get(event.id) ?? { kinds: new Set(), readings: new Map(), at: null, reason: null };
     if (event.type === 'dismissed') Object.assign(held, { at: event.at, reason: event.reason ?? null });
-    for (const kind of event.kinds ?? []) { if (event.type === 'dismissed') held.kinds.add(kind); else held.kinds.delete(kind); }
+    for (const kind of event.kinds ?? []) {
+      if (event.type !== 'dismissed') { held.kinds.delete(kind); continue; }
+      held.kinds.add(kind);
+      const probability = event.probabilities?.[kind];
+      if (probability === undefined) held.readings.delete(kind); else held.readings.set(kind, { probability, at: event.at, reason: event.reason ?? null });
+    }
     // Reopening without naming a kind takes the whole thing back.
     if (event.type === 'reopened' && !event.kinds?.length) held.kinds.clear();
     byId.set(event.id, held);
@@ -350,8 +376,11 @@ export function openStore(out) {
       // hold: a one-line function listed for a 67% comment carries a 10% buffer overflow as well, and closing the comment used to
       // set that aside too, so a real one arriving later would never be shown. Reopening without naming them takes the whole
       // thing back, so it names none: the kinds it would otherwise list are the live ones, which were never closed.
-      const covers = type === 'dismissed' ? { kinds: kinds ?? issuesOf(finding, BELIEVED).map(issue => issue.label), reason } : kinds ? { kinds } : {};
-      const event = { type, at: new Date().toISOString(), id: finding.id, method: finding.method ?? null, path: finding.path, name: finding.name, line: finding.line, ...covers };
+      const covered = type === 'dismissed' ? { kinds: kinds ?? issuesOf(finding, BELIEVED).map(issue => issue.label), reason } : kinds ? { kinds } : {};
+      // How sure the scan was of each kind, which is what you were looking at when you closed it. A later reading is held against it.
+      const read = type === 'dismissed' ? issuesOf({ ...finding, closed: null }, 0).filter(issue => covered.kinds.includes(issue.label)) : [];
+      const probabilities = read.length ? { probabilities: Object.fromEntries(read.map(issue => [issue.label, issue.probability])) } : {};
+      const event = { type, at: new Date().toISOString(), id: finding.id, method: finding.method ?? null, path: finding.path, name: finding.name, line: finding.line, ...covered, ...probabilities };
       await writable(out, store.closedPath);
       await mkdir(out, { recursive: true });
       await appendFile(store.closedPath, JSON.stringify(event) + '\n');
@@ -399,12 +428,11 @@ export function openStore(out) {
       // the scan's list. One that passed carries nothing to report and falls out below with everything else that is quiet.
       for (const event of checks.values()) every.push({ ...event, lint: { rule: event.rule, broken: event.broken, text: event.text ?? null, said: event.said ?? null } });
       return every.map(finding => {
-        const held = closureOf(dismissals, finding);
-        if (!held?.kinds.size) return finding;
-        const closed = { kinds: [...held.kinds], at: held.at, reason: held.reason };
+        const decided = withClosure(dismissals, finding), { closed } = decided;
+        if (!closed) return finding;
         // Closed when nothing is left live on it, and still listed by `perch issues --closed` either way, which is why what it
         // is kept for is counted without the closure rather than with it.
-        return { ...finding, closed, ...(issuesOf({ ...finding, closed }, min).length ? {} : { dismissed: { at: held.at, reason: held.reason } }) };
+        return { ...decided, ...(issuesOf(decided, min).length ? {} : { dismissed: { at: closed.at, reason: closed.reason } }) };
       // Surest first. What a method's worst problem is likeliest to be is the thing a list is read for; expected cost breaks the
       // tie, so two methods perch is equally sure about are ordered by what they would cost.
       }).filter(event => all || issuesOf({ ...event, closed: null }, min).length).sort((a, b) => surest(b, min) - surest(a, min) || issueWeight(b) - issueWeight(a));

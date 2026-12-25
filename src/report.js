@@ -443,6 +443,8 @@ export function formatFinding(finding, { width = WIDTH(), color = COLOR() } = {}
   // A method too long to send whole was read in part, which is worth saying rather than letting the answers read as the whole.
   if (finding.read) lines.push('', dim(`  Read in ${finding.read.passes} passes to line ${finding.read.to_line} of ${finding.read.of_line}; the rest was too long to send.`, color));
   if (finding.closed?.kinds?.length) lines.push('', `  ${dim('Closed', color)}  ${finding.closed.kinds.join(', ')}${finding.closed.at ? ` on ${finding.closed.at.slice(0, 10)}` : ''}${finding.closed.reason ? `, ${finding.closed.reason}` : ''}`);
+  // Listed again because a later reading is much surer than the one it was closed on, so it is said beside what was decided then.
+  for (const item of finding.closed?.risen ?? []) lines.push('', `  ${dim('Listed again', color)}  ${item.kind}, closed at ${percent(item.probability)}${item.at ? ` on ${item.at.slice(0, 10)}` : ''}${item.reason ? `, ${item.reason}` : ''}`);
   return lines.join('\n');
 }
 
