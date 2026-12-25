@@ -15,7 +15,7 @@ import { createChangeReader } from './change-context.js';
 import { appliesToLanguage, CORRECTNESS, floorFor, DEFAULT_TYPES, narrows, questionSet, questionsFor, SEARCHES, setHash } from './ask.js';
 import { changeSteps, issuesOf, label as kindLabel, methodSteps, readAnswers } from './questions.js';
 import { asRules, askUnits, contextStands, matches, mayBeContext, readIgnored, readRules, readScanTypes, RULES_FILE, rulesForMethod, searchUnits, selectUnits, UNIT_PARALLEL, unitHash } from './units.js';
-import { closureOf, findingId, identity, openStore } from './store.js';
+import { closureOf, findingId, identity, openStore, stillClosed, withClosure } from './store.js';
 import { TOKEN_LIMITS, IncompleteCheckError, withTokenRetries } from './tokens.js';
 export { findingId };
 
@@ -260,17 +260,13 @@ export async function scanRepository({ root, revision, out, analyzer, systemOne,
   // A closure covers named kinds rather than the method, so a method you set aside for one thing still reports another. Read
   // here as well as in the report, because a finding you had already looked at used to stay out of the list and fail the run
   // anyway, which is the worst of both.
-  const setAside = (id, kind) => (dismissals.get(id)?.kinds ?? new Set()).has(kind);
-  const withClosure = finding => {
-    const held = dismissals.get(finding.id);
-    return held?.kinds.size ? { ...finding, closed: { kinds: [...held.kinds], at: held.at, reason: held.reason } } : finding;
-  };
+  const setAside = (id, kind, probability) => stillClosed(dismissals.get(id), kind, probability);
   const done = new Map();
   const finish = (path, event) => {
     done.set(path, [...(done.get(path) ?? []), event].filter(Boolean));
     if ((done.get(path).length + (missing.get(path) ?? 0)) < inFile.get(path).length) return;
     // What you have closed is decided here too, so a file reads the same as it streams past and in the list afterwards.
-    onFile(path, done.get(path).map(withClosure));
+    onFile(path, done.get(path).map(finding => withClosure(dismissals, finding)));
   };
   const missing = new Map();
 
@@ -322,14 +318,14 @@ export async function scanRepository({ root, revision, out, analyzer, systemOne,
       const event = before ? { ...before, ...fresh, answer_hashes: { ...before.answer_hashes, ...fresh.answer_hashes } } : fresh;
       event.answers_set = setHash(applicable.filter(question => event.answer_hashes[question.name] === question.hash));
       read.push(event); run.visited.push({ ...event, status: 'read' });
-      onFinding(withClosure(event));
+      onFinding(withClosure(dismissals, event));
       finish(node.path, event);
       // A rule asked of this method answered under its own name, and a rule is broken when the answer is no. The answer is
       // already in the reading, so nothing more is written down: a second row for it would list the same problem twice. The run
       // keeps its own tally, which is what the exit code and the summary read.
       for (const rule of own) {
         const failed = 1 - (event[rule.name] ?? 1);
-        if (failed > floorFor(rule, min, event.model) && !setAside(findingId(node.id), rule.name)) run.broken.push({ rule: rule.name, path: node.path, name: node.qualified_name, line: node.line, broken: failed, said: rule.text });
+        if (failed > floorFor(rule, min, event.model) && !setAside(findingId(node.id), rule.name, failed)) run.broken.push({ rule: rule.name, path: node.path, name: node.qualified_name, line: node.line, broken: failed, said: rule.text });
       }
       const follow = event.follow?.method;
       walk.enqueue([...calleeIds, ...callerIds].filter(other => other !== follow));
@@ -459,7 +455,7 @@ export async function scanRepository({ root, revision, out, analyzer, systemOne,
     // or broken, since a pass is what lets the next run skip asking it; only the broken ones are anything to report.
     broken.push(...units.results, ...searches.results);
     run.broken.push(...[...units.results, ...searches.results]
-      .filter(result => result.broken > floorFor(rules.find(rule => rule.name === result.rule), min, result.model) && !closureOf(dismissals, result)?.kinds.has(result.rule)));
+      .filter(result => result.broken > floorFor(rules.find(rule => rule.name === result.rule), min, result.model) && !stillClosed(closureOf(dismissals, result), result.rule, result.broken)));
     // Every question the run asked, yours and perch's alike. A question perch ships can cover nothing and raise nothing for the
     // same reasons one you wrote can, and a report of a run that names only half of what it asked is half a report.
     const raised = new Map();

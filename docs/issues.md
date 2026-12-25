@@ -116,6 +116,10 @@ $ perch close 4f8bf5dc --reason "refunds are idempotent upstream"
 A closed issue stays closed through later scans, even if you edit the method. `perch issues <id>` shows the reason, and
 `perch issues --closed` includes closed issues in the list. To reopen an issue, run `perch reopen <id>`.
 
+Perch records how sure it was when you closed the issue. If a later scan is at least 15 points surer of the same problem,
+Perch lists it again, and `perch issues <id>` shows your old reason. Close it again if you still don't want to fix it. An
+issue closed before Perch recorded this stays closed until you reopen it.
+
 Closing an issue only covers the kinds of problem it had when you closed it. If a later scan finds a different kind of
 problem in the same method, Perch lists it. To close only some kinds of problem on an issue, use `--kind`:
 

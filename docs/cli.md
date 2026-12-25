@@ -202,8 +202,9 @@ perch close <issue-id>... [options]
 ```
 
 Closes one or more issues, such as false positives or code you've reviewed and decided to keep. A closed issue stays
-closed through later scans and edits until you reopen it, and `perch issues <id>` shows the reason you gave. You can also
-close a problem reported by `perch coverage` by passing its ID.
+closed through later scans and edits until you reopen it, or until a scan is at least 15 points surer of the problem than
+when you closed it. `perch issues <id>` shows the reason you gave. You can also close a problem reported by `perch coverage`
+by passing its ID.
 
 | Flag | Description |
 | --- | --- |

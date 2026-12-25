@@ -178,6 +178,9 @@ A close covers the kinds the issue was listing. A different problem found on tha
 method later is still reported. `--kind too_big` closes one kind and leaves the rest
 open.
 
+A closed finding is reported again when a later scan is at least 15 points surer of it.
+Read the code again before you close it a second time.
+
 Always give a reason. That is what the next person reads instead of reopening it.
 
 ## Test coverage
